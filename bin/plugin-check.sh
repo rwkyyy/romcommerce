@@ -18,7 +18,10 @@ trap 'rm -f "$log"' EXIT
 # admin_init, as WP-CLI 2 did.
 npx wp-env run cli -- wp plugin activate plugin-check --context=cli >/dev/null
 
+# WP-CLI 2 lifted PHP's memory limit for every command. WP-CLI 3 keeps the CLI
+# image's 128M, which the scan outgrows.
 results="$(npx wp-env run cli -- wp plugin check romcommerce --context=cli --no-color \
+	'--exec=ini_set("memory_limit","-1");' \
 	--format=strict-csv --fields=file,line,type,code,message --include-experimental 2>"$log" \
 	| grep -vE '^(ℹ|✔)' || true)"
 
