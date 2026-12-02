@@ -12,9 +12,11 @@ bash bin/build-dist.sh
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
-# --context=cli: WP-CLI 3 runs `wp plugin` commands in admin context, where a
-# plugin redirecting on admin_init ends the command with no output and exit 0.
-results="$(npx wp-env run cli -- wp plugin check romcommerce --context=cli --no-color \
+# WP-CLI 3 registers its bundled commands lazily, and with that on it reports
+# Plugin Check 2.1.0's `check` as not a registered subcommand of `plugin`.
+# --context=cli keeps WP-CLI 2.x's default context for the scan.
+results="$(npx wp-env run cli -- env WP_CLI_DISABLE_LAZY_COMMANDS=1 \
+	wp plugin check romcommerce --context=cli --no-color --debug=commands \
 	--format=strict-csv --fields=file,line,type,code,message --include-experimental 2>"$log" \
 	| grep -vE '^(ℹ|✔)' || true)"
 
