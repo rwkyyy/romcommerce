@@ -9,9 +9,22 @@ cd "$(dirname "$0")/.."
 
 bash bin/build-dist.sh
 
-results="$(npx wp-env run cli -- wp plugin check romcommerce \
-	--format=strict-csv --fields=file,line,type,code,message --include-experimental 2>/dev/null \
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+
+# --context=cli: WP-CLI 3 runs `wp plugin` commands in admin context, where a
+# plugin redirecting on admin_init ends the command with no output and exit 0.
+results="$(npx wp-env run cli -- wp plugin check romcommerce --context=cli --no-color \
+	--format=strict-csv --fields=file,line,type,code,message --include-experimental 2>"$log" \
 	| grep -vE '^(ℹ|✔)' || true)"
+
+# Without this, a scan that never ran reads as every allowlist entry gone stale.
+if ! grep -qE '^(file,line,type,code,message|Success:)' <<<"$results"; then
+	echo "::error::wp plugin check printed neither results nor its success line, so the scan didn't run. Output and stderr follow (an early exit in admin context may leave both empty):"
+	printf '%s\n' "$results"
+	cat "$log"
+	exit 1
+fi
 
 python3 - "$results" <<'PY'
 import csv, io, sys

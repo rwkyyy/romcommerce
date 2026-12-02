@@ -4,10 +4,3 @@
 # area is "modules" or a page (home, product, cart, checkout). Entries for a
 # tag other than the previous release fail as stale, so clear them after each
 # release.
-# Merchant Center widget "Load later" is on by default, existing stores too: the
-# page adds Google's script itself after the first scroll, tap or key press (or
-# 5 s), so the enqueued script tag goes. Owner, 2026-11-06; in the 0.9 upgrade notice.
-v0.8 configured home -romcommerce-merchant-widget-js
-v0.8 configured product -romcommerce-merchant-widget-js
-v0.8 configured cart -romcommerce-merchant-widget-js
-v0.8 configured checkout -romcommerce-merchant-widget-js

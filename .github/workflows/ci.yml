@@ -83,7 +83,9 @@ jobs:
         with:
           php-version: "8.2"
           coverage: none
-          tools: wp-cli
+          # The WP-CLI that `composer i18n` runs locally. 3.x writes a different
+          # POT and .l10n.php, so moving to it means regenerating languages/ too.
+          tools: wp-cli:2.12.0
       - run: sudo apt-get install -y --no-install-recommends gettext
       - run: bash bin/check-i18n.sh
 
